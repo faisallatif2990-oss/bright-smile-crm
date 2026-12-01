@@ -1,0 +1,263 @@
+/* BrightSmile Dental CRM — base tokens, layout, sidebar.
+   Direction: a quiet instrument panel for a small clinic at night.
+   Ink-blue neutrals, one clinical blue accent, figures in mono. */
+
+:root {
+  --bg: #0a111f;
+  --bg-2: #0c1526;
+  --surface: #101b30;
+  --surface-2: #152238;
+  --surface-3: #1a2a45;
+  --line: rgba(148, 178, 219, 0.13);
+  --line-soft: rgba(148, 178, 219, 0.08);
+  --text: #e9eff8;
+  --text-2: #a3b4cc;
+  --muted: #687e9e;
+  --accent: #5ea8f7;
+  --accent-deep: #2f6fb4;
+  --accent-soft: rgba(94, 168, 247, 0.13);
+  --green: #3cb179;
+  --green-soft: rgba(60, 177, 121, 0.13);
+  --amber: #d9a441;
+  --amber-soft: rgba(217, 164, 65, 0.13);
+  --red: #e0655f;
+  --red-soft: rgba(224, 101, 95, 0.13);
+  --radius: 12px;
+  --radius-s: 8px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -0.01em; }
+p { margin: 0; }
+ul { margin: 0; padding: 0; list-style: none; }
+button { font-family: inherit; cursor: pointer; }
+input { font-family: inherit; }
+a { color: var(--accent); }
+
+svg { flex: none; }
+
+/* ---------- brand ---------- */
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark {
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.brand-mark svg { width: 24px; height: 24px; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.25; }
+.brand-name { font-size: 16px; font-weight: 600; }
+.brand-sub { font-size: 12px; color: var(--muted); }
+
+/* ---------- landing ---------- */
+.site-header {
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--bg-2);
+}
+.site-header-inner {
+  max-width: 1160px; margin: 0 auto;
+  padding: 16px 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  flex-wrap: wrap;
+}
+.header-meta { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.header-meta-item { display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); font-size: 14px; }
+.header-meta-item svg, .header-phone svg { width: 17px; height: 17px; color: var(--muted); }
+.header-phone {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: var(--text); text-decoration: none; font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.landing-main {
+  max-width: 1160px; margin: 0 auto;
+  padding: 40px 24px 48px;
+  display: grid; grid-template-columns: 1fr 400px; gap: 40px;
+  align-items: start;
+}
+.landing-intro h1 {
+  font-size: 30px; line-height: 1.25; max-width: 22ch;
+}
+.lede { color: var(--text-2); margin-top: 16px; max-width: 58ch; }
+
+.info-block { margin-top: 32px; }
+.info-block h2 {
+  font-size: 13px; font-weight: 600; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.08em;
+  margin-bottom: 12px;
+}
+.info-block p { color: var(--text-2); }
+.info-note { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+.hours-list li, .price-list li {
+  display: flex; justify-content: space-between; gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--text-2);
+}
+.hours-list li:last-child, .price-list li:last-child { border-bottom: none; }
+.hours-list span:last-child, .price-list span:last-child {
+  color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+
+.landing-side { display: flex; flex-direction: column; gap: 20px; }
+
+.owner-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.owner-card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.owner-card-head svg { width: 18px; height: 18px; color: var(--accent); }
+.owner-card-head h2 { font-size: 15px; }
+.owner-card p { color: var(--text-2); font-size: 14px; }
+.owner-card form { margin-top: 16px; }
+.owner-card label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+.owner-row { display: flex; gap: 8px; }
+.owner-row input {
+  flex: 1; min-width: 0;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  color: var(--text);
+  padding: 10px 12px; font-size: 15px;
+}
+.owner-row input:focus { outline: 2px solid var(--accent-deep); outline-offset: 0; border-color: transparent; }
+.form-error { color: var(--red); font-size: 13px; margin-top: 8px; }
+
+.site-footer {
+  border-top: 1px solid var(--line-soft);
+  padding: 20px 24px;
+  display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  color: var(--muted); font-size: 13px;
+  max-width: 1160px; margin: 0 auto;
+}
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: var(--radius-s);
+  border: 1px solid transparent;
+  font-size: 14px; font-weight: 500;
+  padding: 10px 16px;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.btn svg { width: 16px; height: 16px; }
+.btn-primary { background: #eef4fc; color: #0d1526; }
+.btn-primary:hover { background: #ffffff; }
+.btn-accent { background: var(--accent); color: #081120; }
+.btn-accent:hover { background: #74b6f8; }
+.btn-ghost {
+  background: transparent; color: var(--text-2);
+  border-color: var(--line);
+}
+.btn-ghost:hover { color: var(--text); background: var(--surface-2); }
+.btn-small { padding: 7px 12px; font-size: 13px; }
+
+/* ---------- dashboard shell ---------- */
+#dashView { display: flex; min-height: 100vh; }
+#dashView[hidden] { display: none; }
+
+.sidebar {
+  width: 248px; flex: none;
+  background: var(--bg-2);
+  border-right: 1px solid var(--line-soft);
+  padding: 20px 16px;
+  display: flex; flex-direction: column; gap: 24px;
+  position: sticky; top: 0; height: 100vh;
+}
+.brand-side .brand-mark { width: 36px; height: 36px; }
+.brand-side .brand-mark svg { width: 21px; height: 21px; }
+
+.side-nav { display: flex; flex-direction: column; gap: 4px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  height: 38px; padding: 0 10px;
+  background: transparent; border: none; border-radius: var(--radius-s);
+  color: var(--text-2); font-size: 14px; font-weight: 500;
+  text-align: left; width: 100%;
+}
+.nav-item svg { width: 18px; height: 18px; color: var(--muted); }
+.nav-item:hover { background: var(--surface); color: var(--text); }
+.nav-item.is-active { background: var(--surface-2); color: var(--text); }
+.nav-item.is-active svg { color: var(--accent); }
+.nav-count {
+  margin-left: auto;
+  font-family: var(--mono); font-size: 12px;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  padding: 1px 7px; border-radius: 999px;
+}
+.nav-item.is-active .nav-count { background: var(--surface-3); color: var(--text-2); }
+
+.clinic-card {
+  margin-top: auto;
+  border-top: 1px solid var(--line-soft);
+  padding-top: 16px;
+  color: var(--muted); font-size: 13px; line-height: 1.55;
+}
+.clinic-card p { margin-bottom: 8px; }
+.clinic-card-name { color: var(--text); font-size: 14px; font-weight: 600; }
+.clinic-card .btn { margin-top: 8px; }
+
+.dash-main { flex: 1; min-width: 0; padding: 24px 28px 48px; }
+.dash-topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding-bottom: 20px; margin-bottom: 24px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.dash-topbar h1 { font-size: 22px; }
+.live-status {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: var(--text-2); font-size: 13px;
+  border: 1px solid var(--line-soft); border-radius: 999px;
+  padding: 5px 12px; background: var(--surface);
+  white-space: nowrap;
+}
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+
+.page { display: none; }
+.page.is-active { display: block; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 900px) {
+  .landing-main { grid-template-columns: 1fr; gap: 32px; padding-top: 28px; }
+  .landing-side { max-width: 480px; }
+}
+
+@media (max-width: 760px) {
+  #dashView { flex-direction: column; }
+  .sidebar {
+    width: 100%; height: auto; position: static;
+    padding: 14px 16px; gap: 14px;
+    border-right: none; border-bottom: 1px solid var(--line-soft);
+  }
+  .side-nav { flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 2px; }
+  .nav-item { width: auto; white-space: nowrap; padding: 0 12px; }
+  .nav-count { margin-left: 2px; }
+  .clinic-card { display: none; }
+  .dash-main { padding: 18px 16px 40px; }
+  .dash-topbar h1 { font-size: 19px; }
+  .live-status { font-size: 12px; padding: 4px 10px; }
+  .site-header-inner { padding: 14px 16px; }
+  .landing-main { padding: 24px 16px 36px; }
+  .landing-intro h1 { font-size: 24px; }
+}

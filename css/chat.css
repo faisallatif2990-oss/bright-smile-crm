@@ -1,0 +1,175 @@
+/* BrightSmile Dental CRM — WhatsApp pane and AI receptionist chat. */
+
+/* ---------- WhatsApp section ---------- */
+.wa-shell {
+  display: grid; grid-template-columns: 300px 1fr;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  min-height: 520px;
+}
+.wa-list { border-right: 1px solid var(--line-soft); display: flex; flex-direction: column; }
+.wa-list-head { padding: 16px; border-bottom: 1px solid var(--line-soft); }
+.wa-list-head h2 { font-size: 15px; }
+.wa-list-head p { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.wa-chat-item {
+  display: flex; gap: 12px; align-items: flex-start;
+  width: 100%; text-align: left;
+  background: transparent; border: none;
+  border-bottom: 1px solid var(--line-soft);
+  padding: 13px 16px; color: var(--text);
+}
+.wa-chat-item:hover { background: var(--surface-2); }
+.wa-chat-item.is-active { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--accent); }
+.wa-chat-main { flex: 1; min-width: 0; }
+.wa-chat-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.wa-chat-name { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wa-chat-time { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.wa-chat-preview {
+  font-size: 13px; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin-top: 2px;
+}
+.wa-unread {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--green); flex: none; margin-top: 6px;
+}
+
+.wa-pane { display: flex; flex-direction: column; min-width: 0; }
+.wa-pane-head {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line-soft);
+  display: flex; align-items: center; gap: 12px;
+}
+.wa-pane-head .row-main .row-name { font-size: 15px; }
+.wa-thread {
+  flex: 1; overflow-y: auto;
+  padding: 20px;
+  display: flex; flex-direction: column; gap: 10px;
+  background: var(--bg-2);
+}
+.wa-day {
+  align-self: center;
+  font-size: 12px; color: var(--muted);
+  background: var(--surface); border: 1px solid var(--line-soft);
+  padding: 3px 10px; border-radius: 999px;
+}
+.bubble {
+  max-width: 72%;
+  padding: 9px 12px;
+  border-radius: 12px;
+  font-size: 14px; line-height: 1.45;
+}
+.bubble .bubble-time {
+  display: block; text-align: right;
+  font-size: 11px; color: var(--muted); margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.bubble-in { align-self: flex-start; background: var(--surface-2); border: 1px solid var(--line-soft); border-bottom-left-radius: 4px; }
+.bubble-out { align-self: flex-end; background: #14402a; border: 1px solid rgba(60, 177, 121, 0.25); border-bottom-right-radius: 4px; }
+.bubble-out .bubble-time { color: rgba(233, 239, 248, 0.55); }
+
+.wa-compose {
+  display: flex; gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line-soft);
+}
+.wa-compose input {
+  flex: 1; min-width: 0;
+  background: var(--bg-2); border: 1px solid var(--line);
+  border-radius: 999px; color: var(--text);
+  padding: 10px 16px; font-size: 14px;
+}
+.wa-compose input:focus { outline: 2px solid var(--accent-deep); border-color: transparent; }
+.wa-send {
+  width: 42px; height: 42px; border-radius: 50%;
+  background: var(--accent); color: #081120; border: none;
+  display: grid; place-items: center; flex: none;
+}
+.wa-send svg { width: 18px; height: 18px; }
+.wa-send:hover { background: #74b6f8; }
+
+/* ---------- AI receptionist widget ---------- */
+.chat-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.chat-head {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--surface-2);
+}
+.chat-head .avatar { background: var(--accent-soft); color: var(--accent); }
+.chat-head-name { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.chat-head-sub { font-size: 12.5px; color: var(--muted); }
+.chat-body {
+  height: 380px; overflow-y: auto;
+  padding: 16px;
+  display: flex; flex-direction: column; gap: 10px;
+  background: var(--bg-2);
+}
+.msg { max-width: 85%; padding: 9px 12px; border-radius: 12px; font-size: 14px; line-height: 1.45; }
+.msg-bot {
+  align-self: flex-start;
+  background: var(--surface-2); border: 1px solid var(--line-soft);
+  border-bottom-left-radius: 4px;
+}
+.msg-user {
+  align-self: flex-end;
+  background: var(--accent); color: #0a1526;
+  border-bottom-right-radius: 4px;
+}
+.msg-user strong, .msg-bot strong { font-weight: 600; }
+.msg .msg-list { margin: 6px 0 0; padding-left: 18px; list-style: disc; }
+.chat-chips {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  padding: 12px 16px 4px;
+  background: var(--bg-2);
+}
+.chat-chips:empty { display: none; }
+.quick-chip {
+  background: var(--surface-2); border: 1px solid var(--accent-deep);
+  color: #8fc1fa; border-radius: 999px;
+  font-size: 13px; font-weight: 500; padding: 7px 14px;
+}
+.quick-chip:hover { background: var(--accent-soft); }
+.quick-chip:disabled { opacity: 0.45; cursor: default; }
+.chat-compose {
+  display: flex; gap: 8px;
+  padding: 12px 16px 16px;
+  background: var(--bg-2);
+}
+.chat-compose input {
+  flex: 1; min-width: 0;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 999px; color: var(--text);
+  padding: 11px 16px; font-size: 14px;
+}
+.chat-compose input:focus { outline: 2px solid var(--accent-deep); border-color: transparent; }
+.chat-send {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: #eef4fc; color: #0d1526; border: none;
+  display: grid; place-items: center; flex: none;
+}
+.chat-send svg { width: 18px; height: 18px; }
+.chat-send:hover { background: #ffffff; }
+.chat-foot {
+  padding: 10px 16px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--muted); font-size: 12px;
+  display: flex; justify-content: space-between; gap: 12px;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 760px) {
+  .wa-shell { grid-template-columns: 1fr; min-height: 0; }
+  .wa-list { border-right: none; border-bottom: 1px solid var(--line-soft); }
+  .wa-thread { max-height: 380px; }
+  .chat-body { height: 340px; }
+  .bubble { max-width: 85%; }
+}
