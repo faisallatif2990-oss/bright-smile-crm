@@ -76,6 +76,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.getElementById("signOutBtn").addEventListener("click", leaveDashboard);
+  document.getElementById("backBtn").addEventListener("click", leaveDashboard);
 
   document.querySelectorAll("#sideNav .nav-item").forEach(btn => {
     btn.addEventListener("click", () => showSection(btn.dataset.section));

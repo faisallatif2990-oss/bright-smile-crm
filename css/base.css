@@ -225,6 +225,9 @@ svg { flex: none; }
   border-bottom: 1px solid var(--line-soft);
 }
 .dash-topbar h1 { font-size: 22px; }
+.dash-topbar-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.dash-topbar-left .btn svg { width: 15px; height: 15px; }
+#backBtn { flex: none; border: 1px solid var(--line-soft); background: var(--surface); color: var(--text); font-weight: 600; }
 .live-status {
   display: inline-flex; align-items: center; gap: 8px;
   color: var(--text-2); font-size: 13px;
@@ -255,6 +258,7 @@ svg { flex: none; }
   .nav-count { margin-left: 2px; }
   .clinic-card { display: none; }
   .dash-main { padding: 18px 16px 40px; }
+  .dash-topbar { flex-wrap: wrap; row-gap: 10px; }
   .dash-topbar h1 { font-size: 19px; }
   .live-status { font-size: 12px; padding: 4px 10px; }
   .site-header-inner { padding: 14px 16px; }
