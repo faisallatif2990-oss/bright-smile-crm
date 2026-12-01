@@ -43,7 +43,7 @@ const Store = {
       name: booking.name,
       treatment: booking.treatment,
       reminder: "Pending",
-      source: "AI chat"
+      source: booking.source || "AI chat"
     });
 
     const known = s.patients.some(p =>
@@ -61,6 +61,24 @@ const Store = {
       s.stats.patientsTotal += 1;
     }
     s.stats.aiBookedMonth += 1;
+    this.save();
+  },
+
+  /* Add a call-log entry (e.g. from the live call demo).
+     Newest first, stamped with the current time. */
+  addCallLog(entry) {
+    const s = this.state;
+    const time = new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    s.calls.unshift({
+      day: "Today",
+      time: time,
+      name: entry.name || "Caller",
+      outcome: entry.outcome,
+      note: entry.note || "",
+      source: entry.source || "AI"
+    });
+    s.stats.callsTotal += 1;
+    if (entry.outcome === "Booked") s.stats.callsBooked += 1;
     this.save();
   },
 

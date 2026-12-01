@@ -23,6 +23,10 @@ function renderCalls() {
       <div class="list-toolbar">
         <h2>AI call logs</h2>
         <span class="toolbar-note">Every call placed by the AI receptionist</span>
+        <button type="button" class="btn btn-accent btn-small" id="demoCallBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.5 2.9.7a2 2 0 0 1 1.6 2z"/></svg>
+          Play a demo call
+        </button>
       </div>
       <div class="summary-line">
         <span><strong>${s.stats.callsTotal}</strong> total calls</span>
@@ -41,6 +45,9 @@ function renderCalls() {
       renderCalls();
     });
   });
+
+  const demoBtn = page.querySelector("#demoCallBtn");
+  if (demoBtn) demoBtn.addEventListener("click", () => CallDemo.open("dashboard"));
 
   const rows = s.calls.filter(c => callFilter === "All" || c.outcome === callFilter);
   const host = page.querySelector("#callRows");

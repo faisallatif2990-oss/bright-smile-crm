@@ -61,6 +61,9 @@ function leaveDashboard() {
 document.addEventListener("DOMContentLoaded", () => {
   Store.load();
   Receptionist.mount();
+  CallDemo.mount();
+
+  document.getElementById("callFromLanding").addEventListener("click", () => CallDemo.open("landing"));
 
   document.getElementById("signInForm").addEventListener("submit", e => {
     e.preventDefault();
