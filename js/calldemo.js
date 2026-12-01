@@ -21,7 +21,6 @@ const CallDemo = {
   fallback: false,
   ttsReady: false,
   speaking: false,
-  lang: "en-US",
   fails: 0,
   recFails: 0,
   tapMode: false,
@@ -49,13 +48,6 @@ const CallDemo = {
     this.fails = 0;
     this.recFails = 0;
     this.tapMode = false;
-    this.els.langs = document.getElementById("callLangs");
-    if (this.els.langs) {
-      this.els.langs.querySelectorAll(".lang-btn").forEach(btn => {
-        btn.classList.toggle("is-active", btn.dataset.lang === this.lang);
-        btn.onclick = () => this.setLang(btn.dataset.lang);
-      });
-    }
     this.fallback = !this.srSupported();
     this.els.transcript.innerHTML = "";
     this.els.chips.innerHTML = "";
@@ -64,7 +56,7 @@ const CallDemo = {
     this.setStatus("Connecting…");
 
     if (this.fallback) {
-      this.showNote("Voice input is not available in this browser, so tap an option or type below instead — the receptionist will still speak its replies.");
+      this.showNote("Voice input is not available in this browser, so tap an option or type below instead — I'll still talk you through it.");
       this.els.mic.classList.add("is-off");
     } else {
       this.els.note.hidden = true;
@@ -88,7 +80,7 @@ const CallDemo = {
       if (started || !this.active) return;
       started = true;
       this.speak(
-        "Hello, thank you for calling BrightSmile Dental. I am the AI receptionist, and I can book your appointment in under a minute. What treatment do you need?",
+        "Hi there, thank you for calling BrightSmile Dental. You're through to the front desk — I can get you booked in in under a minute. What treatment do you need?",
         () => this.showServiceChips()
       );
     };
@@ -144,10 +136,13 @@ const CallDemo = {
   pickVoice() {
     try {
       const vs = speechSynthesis.getVoices();
-      /* Prefer the softest, most natural voices first — a warm receptionist,
-         not a robot: Google's US voice, then the named natural voices. */
+      /* The smoothest, most human voices first — the caller should feel
+         they are talking to the clinic's own front desk, not a machine:
+         Google's US voice and the "Natural" neural voices lead. */
       return vs.find(v => /google us english/i.test(v.name)) ||
-             vs.find(v => /(zira|jenny|aria|samantha|ava|emma)/i.test(v.name) && /^en/i.test(v.lang)) ||
+             vs.find(v => /natural/i.test(v.name) && /^en[-_]US/i.test(v.lang)) ||
+             vs.find(v => /natural/i.test(v.name) && /^en/i.test(v.lang)) ||
+             vs.find(v => /(jenny|aria|ava|emma|samantha|zira)/i.test(v.name) && /^en/i.test(v.lang)) ||
              vs.find(v => /^en[-_]US$/i.test(v.lang)) ||
              vs.find(v => /^en[-_]US/i.test(v.lang)) ||
              vs.find(v => /^en/i.test(v.lang)) || null;
@@ -177,8 +172,8 @@ const CallDemo = {
       const v = this.pickVoice();
       if (v) u.voice = v;
       u.lang = "en-US";
-      u.rate = 0.94;   /* a touch slower — calm and soft, never rushed */
-      u.pitch = 1.03;
+      u.rate = 0.97;   /* natural speaking pace — calm, never rushed or robotic */
+      u.pitch = 1.0;
       u.onend = finish;
       u.onerror = finish;
       this.speaking = true;
@@ -193,20 +188,6 @@ const CallDemo = {
     }
   },
 
-  setLang(code) {
-    this.lang = code;
-    this.fails = 0;
-    this.recFails = 0;
-    if (this.els.langs) {
-      this.els.langs.querySelectorAll(".lang-btn").forEach(b =>
-        b.classList.toggle("is-active", b.dataset.lang === code));
-    }
-    if (this.active && !this.fallback) {
-      this.stopListening();
-      this.setStatus("Listening language changed — tap the microphone and speak");
-    }
-  },
-
   /* ---------- speech in (caller voice) ---------- */
   beginListening() {
     if (!this.active || this.fallback || this.listening) return;
@@ -217,7 +198,7 @@ const CallDemo = {
       rec = new SR();
     } catch (e) { this.enableFallback(""); return; }
     this.recog = rec;
-    rec.lang = this.lang;
+    rec.lang = "en-US";
     rec.interimResults = false;
     rec.continuous = false;
     rec.onresult = ev => {
@@ -230,11 +211,11 @@ const CallDemo = {
       this.listening = false;
       this.els.mic.classList.remove("is-listening");
       if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
-        this.enableFallback("The microphone is blocked, so tap an option or type below instead — the call can carry on.");
+        this.enableFallback("It looks like the microphone is blocked — no problem at all. Just tap an option or type below, and we'll carry on from there.");
       } else if (this.active) {
         this.recFails += 1;
         if (this.recFails >= 2) {
-          this.enableFallback("I am having trouble hearing you on this phone — no problem at all. Tap the options on the screen or type below; I will keep speaking, and your booking will still complete.");
+          this.enableFallback("I'm having a little trouble hearing you on this phone — no problem at all. Just tap the options on the screen or type below; I'll keep talking you through it, and your booking will still go through.");
         } else {
           this.setStatus("Tap the microphone and speak, or use the options below");
         }
@@ -339,7 +320,7 @@ const CallDemo = {
     this.fails += 1;
     if (this.fails >= 2 && !this.tapMode) {
       this.tapMode = true;
-      this.speak("No problem at all — speaking is not working well on this phone. Just tap the option buttons on the screen, or type below. Your booking will still complete.", chipsFn);
+      this.speak("No problem at all — let's make this easy. Just tap one of the option buttons on your screen, or type below, and I'll get you booked in just the same.", chipsFn);
     } else {
       this.speak(apology, chipsFn);
     }
@@ -362,7 +343,7 @@ const CallDemo = {
     this.fails = 0;
     this.draft.treatment = name;
     this.step = "day";
-    this.speak(`A ${name.toLowerCase()} — noted. Which day suits you? We are closed on Sundays.`, () => {
+    this.speak(`${name} — lovely, I've got that noted. Which day suits you? Any day except Sunday works for us.`, () => {
       this.setChips(Receptionist.openDays().map(d => ({
         label: d.label,
         action: () => this.pickDay(d.iso, d.label)
@@ -377,7 +358,7 @@ const CallDemo = {
     this.step = "time";
     const when = (label.toLowerCase().startsWith("today") || label.toLowerCase().startsWith("tomorrow"))
       ? label : fmtDateLong(iso);
-    this.speak(`And what time on ${when}?`, () => this.showTimeChips());
+    this.speak(`Lovely — and what time on ${when} suits you best?`, () => this.showTimeChips());
   },
 
   showTimeChips() {
@@ -393,12 +374,12 @@ const CallDemo = {
     this.fails = 0;
     const isToday = this.draft.date === dateFromOffset(0);
     if (isToday && slot === TIME_SLOTS[1]) {
-      this.speak(`I'm sorry, ${slot} is already taken today. I still have ${this.otherSlots(slot)} open.`, () => this.showTimeChips());
+      this.speak(`Ah, I'm sorry — ${slot} is already taken today. I do still have ${this.otherSlots(slot)} open, though.`, () => this.showTimeChips());
       return;
     }
     this.draft.time = slot;
     this.step = "name";
-    this.speak(`${slot} — lovely. What is your full name, please?`, () => this.setChips([]));
+    this.speak(`${slot} — perfect. And your full name, please?`, () => this.setChips([]));
   },
 
   otherSlots(except) {
@@ -409,19 +390,19 @@ const CallDemo = {
   pickName(raw) {
     const name = this.cleanName(raw);
     if (name.length < 2) {
-      this.missed("Sorry, I didn't catch your name. Could you say it once more?", () => this.setChips([]));
+      this.missed("Sorry, I didn't quite catch that — could you say your name once more for me?", () => this.setChips([]));
       return;
     }
     this.fails = 0;
     this.draft.name = name;
     this.step = "phone";
-    this.speak(`Thanks, ${name.split(" ")[0]}. And the best phone number for your reminder?`, () => this.setChips([]));
+    this.speak(`Thanks, ${name.split(" ")[0]} — lovely to meet you. What's the best phone number for your reminder?`, () => this.setChips([]));
   },
 
   pickPhone(raw) {
     const digits = this.extractDigits(raw);
     if (digits.length < 7) {
-      this.missed("That number looks a little short — could you say it once more?", () => this.setChips([]));
+      this.missed("Hmm, that number looks a touch short — could you run it by me once more?", () => this.setChips([]));
       return;
     }
     this.fails = 0;
@@ -429,7 +410,7 @@ const CallDemo = {
     this.step = "confirm";
     const d = this.draft;
     this.speak(
-      `Let me check I have this right. A ${d.treatment.toLowerCase()} on ${fmtDateLong(d.date)} at ${d.time}, for ${d.name}, phone ${d.phone}. Shall I book it?`,
+      `Let me just read that back to you. A ${d.treatment.toLowerCase()} on ${fmtDateLong(d.date)} at ${d.time}, for ${d.name} — and we'll text your reminder to ${d.phone}. Shall I book that in for you?`,
       () => this.setChips([
         { label: "Confirm booking", action: () => this.confirmBooking() },
         { label: "Start over", action: () => this.startOver() }
@@ -454,7 +435,7 @@ const CallDemo = {
     this.step = "done";
     if (typeof refreshDashboard === "function") refreshDashboard();
     this.speak(
-      `All booked, ${d.name.split(" ")[0]}. Your ${d.treatment.toLowerCase()} is on ${fmtDateLong(d.date)} at ${d.time}. We will text a reminder to ${d.phone} the day before. Thank you for calling BrightSmile Dental. Goodbye.`,
+      `All booked, ${d.name.split(" ")[0]} — you're all set. Your ${d.treatment.toLowerCase()} is on ${fmtDateLong(d.date)} at ${d.time}, and we'll text a reminder to ${d.phone} the day before, just so it doesn't slip your mind. Thanks so much for calling BrightSmile Dental. Take care now.`,
       () => { this.setChips([]); setTimeout(() => this.endCall(), 900); }
     );
   },
@@ -462,7 +443,49 @@ const CallDemo = {
   startOver() {
     this.draft = {};
     this.step = "service";
-    this.speak("No problem — let's start again. What treatment do you need?", () => this.showServiceChips());
+    this.speak("Of course — no problem at all, let's start fresh. What treatment do you need?", () => this.showServiceChips());
+  },
+
+  /* Human courtesy: a greeting is answered the way a human receptionist
+     would — warmly, in kind — then the booking question comes back.
+     Only courtesy lives here; anything else returns to the clinic. */
+  answerSocial(t) {
+    let reply = null;
+    if (/(how are you|how's it going|how is it going|how do you do)/.test(t)) {
+      reply = "I'm very well, thank you so much for asking — I hope you're doing well too.";
+    } else if (/(thank you|thanks a lot|thanks)/.test(t)) {
+      reply = "You're most welcome — it's always a pleasure to help.";
+    } else if (/(your name|who are you)/.test(t)) {
+      reply = "I'm the BrightSmile receptionist — I look after the appointments here, and I can book yours in under a minute.";
+    } else if (/(\bhello\b|\bhi\b|\bhey\b|good morning|good afternoon|good evening)/.test(t)) {
+      reply = "Hello! A very warm welcome to BrightSmile Dental.";
+    }
+    if (!reply) return false;
+    /* If the caller also asked a clinic question, that answer takes over. */
+    if (/(price|cost|hours|open|close|address|insurance|doctor|dentist)/.test(t)) return false;
+    /* Never steal data: at the name/phone steps, only a short input
+       counts as conversation. */
+    if ((this.step === "name" || this.step === "phone") && t.split(/\s+/).length > 5) return false;
+    const step = this.step;
+    const reask = step === "day" ? "Tell me — which day suits you?"
+      : step === "time" ? "And what time suits you?"
+      : step === "name" ? "May I have your full name, please?"
+      : step === "phone" ? "And the best phone number for your reminder?"
+      : step === "confirm" ? "Shall I book it for you?"
+      : step === "done" ? ""
+      : "Tell me — what treatment do you need?";
+    const chipsFn = step === "day"
+      ? () => this.setChips(Receptionist.openDays().map(d => ({ label: d.label, action: () => this.pickDay(d.iso, d.label) })))
+      : step === "time" ? () => this.showTimeChips()
+      : step === "service" ? () => this.showServiceChips()
+      : step === "confirm" ? () => this.setChips([
+          { label: "Confirm booking", action: () => this.confirmBooking() },
+          { label: "Start over", action: () => this.startOver() }
+        ])
+      : () => this.setChips([]);
+    this.fails = 0;
+    this.speak(reask ? reply + " " + reask : reply, chipsFn);
+    return true;
   },
 
   /* Clinic questions are answered at ANY point of the call — prices,
@@ -471,15 +494,15 @@ const CallDemo = {
      the step handlers steer back to the booking instead. */
   answerClinicQuestion(t, step) {
     let answer = null;
-    if (/(hours|open|close|closing|timing|timings|اوقات|کھل)/.test(t)) {
-      answer = "We are open Monday to Saturday, 9 AM to 6 PM, and closed on Sundays.";
-    } else if (/(price|prices|cost|costs|charge|charges|fee|fees|قیمت|کتنے پیسے|दाम|कीमत)/.test(t)) {
+    if (/(hours|open|close|closing|timing|timings)/.test(t)) {
+      answer = "We're open Monday to Saturday, 9 AM to 6 PM — Sundays we're closed, I'm afraid.";
+    } else if (/(price|prices|cost|costs|charge|charges|fee|fees)/.test(t)) {
       answer = "Our prices are: " + SERVICES.map(s => `${s.label}, ${s.price}`).join("; ") + ".";
-    } else if (/(where|address|located|location|parking|directions|پتہ|کہاں ہے|पता|कहाँ)/.test(t)) {
+    } else if (/(where|address|located|location|parking|directions)/.test(t)) {
       answer = "You will find us at 2410 South Congress Ave, Suite B, Austin, Texas. There is free parking behind the building, and the entrance is on Annie Street.";
-    } else if (/(insurance|insure|insured|انشورنس|बीमा)/.test(t)) {
+    } else if (/(insurance|insure|insured)/.test(t)) {
       answer = "We work with most major dental insurance plans. Bring your card to your first visit and we will check your cover before any treatment starts — no surprises.";
-    } else if (/(doctor|dentist|ڈاکٹر|डॉक्टर|डेंटिस्ट)/.test(t)) {
+    } else if (/(doctor|dentist)/.test(t)) {
       answer = "Your dentist is Dr. Elena Ruiz — she looks after all the treatments here at BrightSmile.";
     } else if (/(human|real person|speak to someone|talk to someone|receptionist desk)/.test(t)) {
       answer = "Of course — you can reach the clinic team on (512) 555-0142, Monday to Saturday, 9 AM to 6 PM. Or I can finish your booking right here, it only takes a moment.";
@@ -488,7 +511,7 @@ const CallDemo = {
     /* At the name/phone steps the caller's words are data, not questions —
        only step aside when the input really looks like a question. */
     if (step === "name" || step === "phone") {
-      const looksQuestion = /(\?|what|how|when|where|do you|does|is there|can i|کیا|کتن|کہاں|क्या|कितन|कहाँ)/.test(t) || t.split(/\s+/).length >= 4;
+      const looksQuestion = /(\?|what|how|when|where|do you|does|is there|can i)/.test(t) || t.split(/\s+/).length >= 4;
       if (!looksQuestion) return false;
     }
     const reask = step === "day" ? "Now — which day suits you for the appointment?"
@@ -514,10 +537,31 @@ const CallDemo = {
 
     if (/(goodbye|bye|hang up|end (the )?call|that'?s all|nothing else)/.test(t) && this.step !== "confirm") {
       this.step = "done";
-      this.speak("Thank you for calling BrightSmile Dental. Goodbye.", () => {
+      this.speak("Thanks so much for calling BrightSmile Dental. Take care — goodbye for now.", () => {
         this.setChips([]);
         setTimeout(() => this.endCall(), 900);
       });
+      return;
+    }
+
+    if (this.answerSocial(t)) return;
+
+    /* The caller is frustrated that we didn't understand — own it warmly,
+       like a person would, and make the rest of the call tap-simple. */
+    if (/(don'?t understand|didn'?t understand|not understand|can'?t hear|didn'?t hear|didn'?t catch|don'?t catch|not listening|why.*(didn'?t|don'?t|can'?t|not).*(understand|hear|catch|care))/.test(t)) {
+      this.tapMode = true;
+      this.fails = 0;
+      const step = this.step;
+      const chipsFn = step === "day"
+        ? () => this.setChips(Receptionist.openDays().map(d => ({ label: d.label, action: () => this.pickDay(d.iso, d.label) })))
+        : step === "time" ? () => this.showTimeChips()
+        : step === "service" ? () => this.showServiceChips()
+        : step === "confirm" ? () => this.setChips([
+            { label: "Confirm booking", action: () => this.confirmBooking() },
+            { label: "Start over", action: () => this.startOver() }
+          ])
+        : () => this.setChips([]);
+      this.speak("I'm really sorry — that's my fault, not yours. Let's make it nice and simple: just tap one of the options on your screen, and I'll take it from there.", chipsFn);
       return;
     }
 
@@ -525,7 +569,7 @@ const CallDemo = {
       const svc = this.parseService(t);
       if (svc) { this.pickService(svc); return; }
       if (/(hour|open|close|sunday)/.test(t)) {
-        this.speak("We are open Monday to Saturday, 9 AM to 6 PM, and closed on Sundays. Now, what treatment do you need?", () => this.showServiceChips());
+        this.speak("We're open Monday to Saturday, 9 AM to 6 PM — Sundays we're closed, I'm afraid. Now, what treatment do you need?", () => this.showServiceChips());
         return;
       }
       if (/(price|cost|much|charge)/.test(t)) {
@@ -538,13 +582,13 @@ const CallDemo = {
         return;
       }
       if (this.answerClinicQuestion(t, "service")) return;
-      this.missed("Sorry, I didn't catch that. You can say cleaning, filling, whitening, root canal, implant consult or braces consult.", () => this.showServiceChips());
+      this.missed("Sorry, I didn't quite catch that. Was it a cleaning, a filling, whitening, a root canal, an implant consult, or braces?", () => this.showServiceChips());
       return;
     }
 
     if (this.step === "day") {
-      if (/(sunday|اتوار|रविवार|itwar|itwaar|ravivar)/.test(t)) {
-        this.speak("We are closed on Sundays, I'm afraid. We are open Monday to Saturday — which day suits you?", () => {
+      if (/\bsunday\b/.test(t)) {
+        this.speak("I'm afraid we're closed on Sundays. Any day from Monday to Saturday works, though — which day suits you?", () => {
           this.setChips(Receptionist.openDays().map(d => ({
             label: d.label,
             action: () => this.pickDay(d.iso, d.label)
@@ -555,7 +599,7 @@ const CallDemo = {
       if (this.answerClinicQuestion(t, "day")) return;
       const day = this.parseDay(t);
       if (day) { this.pickDay(day.iso, day.label); return; }
-      this.missed("Sorry — you can say today, tomorrow, or a day like Friday.", () => {
+      this.missed("Sorry about that — you can say today, tomorrow, or a day like Friday.", () => {
         this.setChips(Receptionist.openDays().map(d => ({
           label: d.label,
           action: () => this.pickDay(d.iso, d.label)
@@ -568,7 +612,7 @@ const CallDemo = {
       if (this.answerClinicQuestion(t, "time")) return;
       const slot = this.parseTime(t);
       if (slot) { this.pickTime(slot); return; }
-      this.missed("Sorry — what time suits you? For example, ten thirty AM, or two PM.", () => this.showTimeChips());
+      this.missed("Sorry about that — what time suits you? Ten thirty in the morning, or two in the afternoon, for example.", () => this.showTimeChips());
       return;
     }
 
@@ -582,9 +626,9 @@ const CallDemo = {
     }
 
     if (this.step === "confirm") {
-      if (/(start over|cancel|change|no\b|nope|wrong|نہیں|नहीं|nahi|nahin)/.test(t)) { this.startOver(); return; }
-      if (/(yes|yeah|yep|confirm|sure|ok|okay|book it|go ahead|correct|right|ہاں|हाँ|جی|haan|theek|ٹھیک|ठीक)/.test(t)) { this.confirmBooking(); return; }
-      this.speak("Shall I book it? Just say yes, or start over.", () => this.setChips([
+      if (/(start over|cancel|change|no\b|nope|wrong)/.test(t)) { this.startOver(); return; }
+      if (/(yes|yeah|yep|confirm|sure|ok|okay|book it|go ahead|correct|right)/.test(t)) { this.confirmBooking(); return; }
+      this.speak("Shall I book that in for you? Just say yes — or say start over if you'd like to change anything.", () => this.setChips([
         { label: "Confirm booking", action: () => this.confirmBooking() },
         { label: "Start over", action: () => this.startOver() }
       ]));
@@ -593,12 +637,6 @@ const CallDemo = {
   },
 
   parseService(t) {
-    if (/(صفائی|صفائ|सफ़ाई|सफाई|safai|safayi)/.test(t)) return "Cleaning";
-    if (/(بھرائی|بھرای|भराई|bharai|bharayi)/.test(t)) return "Filling";
-    if (/(سفیدی|सफ़ेदी|सफेदी|safedi)/.test(t)) return "Whitening";
-    if (/(روٹ|रूट)/.test(t)) return "Root Canal";
-    if (/(امپلانٹ|इम्प्लांट|इंप्लांट)/.test(t)) return "Implant consult";
-    if (/(بریسز|بریس|ब्रेसेस|ब्रेस)/.test(t)) return "Braces consult";
     if (/(clean|check)/.test(t)) return "Cleaning";
     if (/(fill)/.test(t)) return "Filling";
     if (/(whiten|white)/.test(t)) return "Whitening";
@@ -621,33 +659,9 @@ const CallDemo = {
       if (hit) return hit;
       return { iso: dateFromOffset(1), label: "Tomorrow" };
     }
-    if (/(آج|आज|\baaj\b)/.test(t)) {
-      const hit = days.find(d => d.iso === dateFromOffset(0));
-      if (hit) return hit;
-      return { iso: dateFromOffset(0), label: "Today" };
-    }
-    if (/(پرسوں|परसों|\bparson\b)/.test(t)) {
-      const hit = days.find(d => d.iso === dateFromOffset(2));
-      if (hit) return hit;
-      return { iso: dateFromOffset(2), label: dayLabel(dateFromOffset(2)) };
-    }
-    if (/(کل|कल|\bkal\b)/.test(t)) {
-      const hit = days.find(d => d.iso === dateFromOffset(1));
-      if (hit) return hit;
-      return { iso: dateFromOffset(1), label: "Tomorrow" };
-    }
     const names = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
-    const ALT = [
-      /(اتوار|रविवार|itwar|itwaar|ravivar)/,
-      /(سوموار|सोमवार|somwar|somvaar)/,
-      /(منگل|मंगलवार|mangal|mangalwar)/,
-      /(بدھ|बुधवार|budhwar|budhvaar)/,
-      /(جمعرات|गुरुवार|jumerat|jumeraat|guruwar|guruvaar)/,
-      /(جمعہ|جمعه|शुक्रवार|jumma|juma|shukrawar)/,
-      /(ہفتہ|ہفتے|शनिवार|hafta|hafte|shaniwar)/
-    ];
     for (let w = 0; w < 7; w++) {
-      if (new RegExp("\\b" + names[w] + "\\b").test(t) || ALT[w].test(t)) {
+      if (new RegExp("\\b" + names[w] + "\\b").test(t)) {
         if (w === 0) return null; /* Sunday handled by caller */
         const todayDow = new Date(dateFromOffset(0) + "T12:00:00").getDay();
         let delta = (w - todayDow + 7) % 7;
@@ -678,32 +692,6 @@ const CallDemo = {
   parseTime(t) {
     const NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
     let hour = null, minute = 0, ampm = null;
-
-    /* Urdu / Hindi spoken times: "دس بجے صبح" (10 in the morning),
-       "ساڑھے تین بجے" (half past three), "شام پانچ بجے" (5 in the evening). */
-    const t2 = t.replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
-                .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
-    if (/(بجے|बजे|baje)/.test(t2)) {
-      const URD = { "ایک": 1, "دو": 2, "تین": 3, "چار": 4, "پانچ": 5, "چھ": 6, "سات": 7, "آٹھ": 8, "نو": 9, "دس": 10, "گیارہ": 11, "بارہ": 12,
-                    "एक": 1, "दो": 2, "तीन": 3, "चार": 4, "पाँच": 5, "पांच": 5, "छह": 6, "सात": 7, "आठ": 8, "नौ": 9, "दस": 10, "ग्यारह": 11, "बारह": 12 };
-      if (/(صبح|सुबह|subah)/.test(t2)) ampm = "AM";
-      if (/(شام|शाम|رات|रात|shaam)/.test(t2)) ampm = "PM";
-      if (/(دوپہر|दोपहर)/.test(t2)) ampm = "PM";
-      if (/(آدھا|आधा|ساڑھے|साढ़े|aadha)/.test(t2)) minute = 30;
-      const dm = t2.match(/(\d{1,2})/);
-      if (dm) hour = parseInt(dm[1], 10);
-      else { for (const w of Object.keys(URD)) { if (t2.includes(w)) { hour = URD[w]; break; } } }
-      if (hour !== null && hour >= 1 && hour <= 12) {
-        const wanted = TIME_SLOTS.filter(slot => {
-          const m = slot.match(/(\d{1,2}):(\d{2}) (AM|PM)/);
-          if (parseInt(m[2], 10) !== minute || parseInt(m[1], 10) !== hour) return false;
-          if (ampm && m[3] !== ampm) return false;
-          return true;
-        });
-        if (wanted.length) return wanted[0];
-      }
-      return null;
-    }
 
     if (/\bnoon\b/.test(t)) return "12:00 PM";
     if (/(a\.?m\.?|p\.?m\.?)\b/.test(t)) ampm = /p/.test(t.match(/(a\.?m\.?|p\.?m\.?)\b/)[0]) ? "PM" : "AM";
@@ -738,25 +726,20 @@ const CallDemo = {
   cleanName(raw) {
     let name = raw.replace(/[.!?]+$/g, "").trim();
     name = name.replace(/^(my name is|this is|i am|i'm|it is|it's|name is|the name is)\s+/i, "");
-    name = name.replace(/^(میرا نام ہے|میرا نام|मेरा नाम है|मेरा नाम)\s*/, "");
     name = name.replace(/\s+/g, " ").trim();
     return name.split(" ").map(w => w ? w[0].toUpperCase() + w.slice(1) : w).join(" ");
   },
 
   extractDigits(raw) {
-    const WORDS = { zero: "0", oh: "0", one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9",
-      "صفر": "0", "ایک": "1", "دو": "2", "تین": "3", "چار": "4", "پانچ": "5", "چھ": "6", "سات": "7", "آٹھ": "8", "نو": "9",
-      "शून्य": "0", "एक": "1", "दो": "2", "तीन": "3", "चार": "4", "पाँच": "5", "पांच": "5", "छह": "6", "सात": "7", "आठ": "8", "नौ": "9" };
-    const norm = raw.replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
-                    .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
-    const tokens = norm.toLowerCase().split(/[\s,.-]+/).filter(Boolean);
+    const WORDS = { zero: "0", oh: "0", one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9" };
+    const tokens = raw.toLowerCase().split(/[\s,.-]+/).filter(Boolean);
     let out = "";
     tokens.forEach(tok => {
       if (/^\d+$/.test(tok)) out += tok;
       else if (WORDS[tok] !== undefined) out += WORDS[tok];
     });
     if (out.length >= 7) return out;
-    return norm.replace(/\D/g, "");
+    return raw.replace(/\D/g, "");
   },
 
   fmtDuration(sec) {

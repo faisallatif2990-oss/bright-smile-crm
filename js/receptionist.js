@@ -127,8 +127,52 @@ const Receptionist = {
     });
   },
 
+  /* Human courtesy, same as the voice receptionist: greetings are
+     answered warmly, in kind — then the booking question comes back. */
+  matchSocial(t) {
+    if (/(how are you|how's it going|how is it going|how do you do)/.test(t)) return "howareyou";
+    if (/(thank you|thanks a lot|thanks)/.test(t)) return "thanks";
+    if (/(your name|who are you)/.test(t)) return "who";
+    if (/(\bhello\b|\bhi\b|\bhey\b|good morning|good afternoon|good evening)/.test(t)) return "greeting";
+    return null;
+  },
+
+  answerSocial(kind, rawText) {
+    const lines = {
+      howareyou: "I'm very well, thank you so much for asking — I hope you're doing well too.",
+      thanks: "You're most welcome — it's always a pleasure to help.",
+      who: "I'm the BrightSmile receptionist — I look after the appointments here, and I can book yours in under a minute.",
+      greeting: "Hello! A very warm welcome to BrightSmile Dental."
+    };
+    let line = lines[kind] || lines.greeting;
+    const step = this.step;
+    this.reply(() => {
+      if (step === "service") {
+        this.botSay(line + " Tell me — what treatment do you need?");
+        this.setChips(SERVICES.map(s => ({ label: s.name, action: () => this.pickService(s.name) })));
+      } else if (step === "day" || step === "time") {
+        this.botSay(line + " Tap one of the options above and we will keep going.");
+      } else if (step === "name") {
+        this.botSay(line + " May I have your full name, please?");
+      } else if (step === "phone") {
+        this.botSay(line + " And the best phone number for your reminder?");
+      } else if (step === "confirm") {
+        this.botSay(line + " Shall I confirm that booking? Tap “Confirm booking” above, or “Start over” to change anything.");
+      } else {
+        this.botSay(line + " Would you like to book an appointment, or ask about prices and hours first?");
+        this.showIdleChips();
+      }
+    });
+  },
+
   handleText(text) {
     const t = text.toLowerCase();
+
+    const soc = this.matchSocial(t);
+    if (soc && !/(price|cost|hour|open|close|address|where|insurance|doctor|dentist)/.test(t)) {
+      const dataStep = this.step === "name" || this.step === "phone";
+      if (!dataStep || text.trim().split(/\s+/).length <= 5) { this.answerSocial(soc, text); return; }
+    }
 
     if (this.step === "name") {
       this.draft.name = text.trim();
