@@ -488,6 +488,34 @@ const CallDemo = {
     return true;
   },
 
+  looksLikeQuestion(t) {
+    return /\?/.test(t) || /^(what|why|how|when|where|who|whom|whose|which|can|could|do|does|did|is|are|was|were|will|would|should|tell me)\b/.test(t.trim());
+  },
+
+  /* An off-topic question gets one clear, polite boundary — she answers
+     clinic questions only — then the booking question comes back. */
+  offTopicBoundary() {
+    const step = this.step;
+    const reask = step === "day" ? "Tell me — which day suits you?"
+      : step === "time" ? "And what time suits you?"
+      : step === "name" ? "May I have your full name, please?"
+      : step === "phone" ? "And the best phone number for your reminder?"
+      : step === "confirm" ? "Shall I book it for you?"
+      : "Tell me — what treatment do you need?";
+    const chipsFn = step === "day"
+      ? () => this.setChips(Receptionist.openDays().map(d => ({ label: d.label, action: () => this.pickDay(d.iso, d.label) })))
+      : step === "time" ? () => this.showTimeChips()
+      : step === "service" ? () => this.showServiceChips()
+      : step === "confirm" ? () => this.setChips([
+          { label: "Confirm booking", action: () => this.confirmBooking() },
+          { label: "Start over", action: () => this.startOver() }
+        ])
+      : () => this.setChips([]);
+    this.fails = 0;
+    this.speak("I'm sorry — I can only answer questions about the clinic: appointments, treatments, prices and our timings. For anything else, I won't be able to help, I'm afraid. " + reask, chipsFn);
+    return true;
+  },
+
   /* Clinic questions are answered at ANY point of the call — prices,
      hours, address, insurance, the dentist — then the booking question
      is asked again. Anything not about the clinic is never answered;
@@ -582,6 +610,7 @@ const CallDemo = {
         return;
       }
       if (this.answerClinicQuestion(t, "service")) return;
+      if (this.looksLikeQuestion(t)) { this.offTopicBoundary(); return; }
       this.missed("Sorry, I didn't quite catch that. Was it a cleaning, a filling, whitening, a root canal, an implant consult, or braces?", () => this.showServiceChips());
       return;
     }
@@ -599,6 +628,7 @@ const CallDemo = {
       if (this.answerClinicQuestion(t, "day")) return;
       const day = this.parseDay(t);
       if (day) { this.pickDay(day.iso, day.label); return; }
+      if (this.looksLikeQuestion(t)) { this.offTopicBoundary(); return; }
       this.missed("Sorry about that — you can say today, tomorrow, or a day like Friday.", () => {
         this.setChips(Receptionist.openDays().map(d => ({
           label: d.label,
@@ -612,6 +642,7 @@ const CallDemo = {
       if (this.answerClinicQuestion(t, "time")) return;
       const slot = this.parseTime(t);
       if (slot) { this.pickTime(slot); return; }
+      if (this.looksLikeQuestion(t)) { this.offTopicBoundary(); return; }
       this.missed("Sorry about that — what time suits you? Ten thirty in the morning, or two in the afternoon, for example.", () => this.showTimeChips());
       return;
     }

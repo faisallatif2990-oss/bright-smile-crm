@@ -193,14 +193,20 @@ const Receptionist = {
       this.reply(() => this.showConfirm());
       return;
     }
+    const isQ = /\?/.test(t) || /^(what|why|how|when|where|who|whom|whose|which|can|could|do|does|did|is|are|was|were|will|would|should|tell me)\b/.test(t.trim());
+    const boundary = "I'm sorry — I can only answer questions about the clinic: appointments, treatments, prices and our timings. For anything else, I won't be able to help, I'm afraid. ";
     if (this.step === "service") {
       const svc = SERVICES.find(s => t.includes(s.name.toLowerCase().split(" ")[0]));
       if (svc) { this.pickService(svc.name); return; }
-      this.reply(() => this.botSay("No problem — just tap one of the treatments above and we will go from there."));
+      this.reply(() => this.botSay(isQ
+        ? boundary + "Just tap one of the treatments above and we will go from there."
+        : "No problem — just tap one of the treatments above and we will go from there."));
       return;
     }
     if (this.step === "day" || this.step === "time") {
-      this.reply(() => this.botSay("Tap one of the options above and we will keep going."));
+      this.reply(() => this.botSay(isQ
+        ? boundary + "Tap one of the options above and we will keep going."
+        : "Tap one of the options above and we will keep going."));
       return;
     }
     if (this.step === "confirm") {
