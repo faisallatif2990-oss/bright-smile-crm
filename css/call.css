@@ -144,3 +144,16 @@
   .call-head, .call-chips, .call-compose { padding-left: 16px; padding-right: 16px; }
   .call-note { margin-left: 16px; margin-right: 16px; }
 }
+
+/* Listening-language picker on the call screen */
+.call-langs {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 10px 20px 0;
+}
+.call-langs-label { font-size: 13px; color: var(--muted); }
+.lang-btn {
+  border: 1px solid var(--line-soft); background: var(--surface);
+  color: var(--text-2); border-radius: 999px;
+  padding: 5px 14px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.lang-btn.is-active { background: var(--surface-3); color: var(--text); border-color: var(--accent); }
